@@ -1,0 +1,8 @@
+# Dipakai bila folder ini (bukan public/) yang jadi document root subdomain.
+Options -Indexes
+RewriteEngine On
+# Blok akses langsung ke kode dan data
+RewriteRule ^(app|views|database|bin|storage)(/|$) - [F,L]
+RewriteRule ^(config\.php|config\.example\.php|README\.md|\.git.*)$ - [F,L]
+# Semua permintaan diarahkan ke folder public/
+RewriteRule ^(?!public/)(.*)$ public/$1 [L]

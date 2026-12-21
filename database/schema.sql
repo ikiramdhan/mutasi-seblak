@@ -1,0 +1,119 @@
+-- Mutasi Seblak Teh Wanti — skema database (MySQL 5.7+/MariaDB 10.3+)
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('super_admin','finance') NOT NULL DEFAULT 'finance',
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  last_login DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rekening (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  bank VARCHAR(30) NOT NULL DEFAULT 'BCA',
+  nomor VARCHAR(40) NOT NULL UNIQUE,
+  nama_pemilik VARCHAR(100) NOT NULL DEFAULT '',
+  label VARCHAR(100) NOT NULL DEFAULT '',
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS cabang (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(60) NOT NULL UNIQUE,
+  nama_lengkap VARCHAR(120) NOT NULL DEFAULT '',
+  urutan INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS cabang_alias (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  cabang_id INT UNSIGNED NOT NULL,
+  alias VARCHAR(60) NOT NULL UNIQUE,
+  FOREIGN KEY (cabang_id) REFERENCES cabang(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pic (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_bank VARCHAR(100) NOT NULL UNIQUE,
+  cabang_id INT UNSIGNED NOT NULL,
+  FOREIGN KEY (cabang_id) REFERENCES cabang(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pihak_alias (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_bank VARCHAR(100) NOT NULL UNIQUE,
+  nama_tampil VARCHAR(120) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS kategori (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kode VARCHAR(30) NOT NULL UNIQUE,
+  nama VARCHAR(60) NOT NULL,
+  urutan INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Aturan kata kunci: dicek dari prioritas terkecil. kolom = bagian transaksi yang dicari.
+CREATE TABLE IF NOT EXISTS aturan (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kategori_id INT UNSIGNED NOT NULL,
+  kolom ENUM('berita','pihak','jenis') NOT NULL DEFAULT 'berita',
+  kata_kunci VARCHAR(80) NOT NULL,
+  arah ENUM('CR','DB','ANY') NOT NULL DEFAULT 'ANY',
+  prioritas INT NOT NULL DEFAULT 100,
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  FOREIGN KEY (kategori_id) REFERENCES kategori(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS uploads (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  rekening_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NULL,
+  nama_file VARCHAR(255) NOT NULL,
+  path_file VARCHAR(255) NOT NULL,
+  periode_awal DATE NULL,
+  periode_akhir DATE NULL,
+  jumlah_baris INT NOT NULL DEFAULT 0,
+  baru INT NOT NULL DEFAULT 0,
+  dilewati INT NOT NULL DEFAULT 0,
+  pending_baru INT NOT NULL DEFAULT 0,
+  pending_diganti INT NOT NULL DEFAULT 0,
+  cek_json TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (rekening_id) REFERENCES rekening(id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS transaksi (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  rekening_id INT UNSIGNED NOT NULL,
+  upload_id INT UNSIGNED NULL,
+  tanggal DATE NULL,
+  is_pending TINYINT(1) NOT NULL DEFAULT 0,
+  dk ENUM('CR','DB') NOT NULL,
+  jumlah DECIMAL(16,2) NOT NULL,
+  saldo DECIMAL(16,2) NOT NULL,
+  kode_cabang_bank VARCHAR(10) NOT NULL DEFAULT '',
+  keterangan_raw TEXT NOT NULL,
+  jenis VARCHAR(40) NOT NULL DEFAULT '',
+  berita VARCHAR(255) NOT NULL DEFAULT '',
+  pihak VARCHAR(120) NOT NULL DEFAULT '',
+  referensi VARCHAR(100) NOT NULL DEFAULT '',
+  no_pelanggan VARCHAR(40) NOT NULL DEFAULT '',
+  fingerprint CHAR(64) NOT NULL,
+  kategori_id INT UNSIGNED NULL,
+  cabang_id INT UNSIGNED NULL,
+  kategori_manual TINYINT(1) NOT NULL DEFAULT 0,
+  cabang_manual TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_fp (rekening_id, fingerprint),
+  KEY idx_tgl (rekening_id, tanggal),
+  KEY idx_pihak (pihak),
+  FOREIGN KEY (rekening_id) REFERENCES rekening(id),
+  FOREIGN KEY (upload_id) REFERENCES uploads(id) ON DELETE SET NULL,
+  FOREIGN KEY (kategori_id) REFERENCES kategori(id) ON DELETE SET NULL,
+  FOREIGN KEY (cabang_id) REFERENCES cabang(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
