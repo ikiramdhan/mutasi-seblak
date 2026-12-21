@@ -1,0 +1,22 @@
+{
+  "name": "Mutasi Seblak Teh Wanti",
+  "short_name": "Mutasi STW",
+  "description": "E-statement rekening outlet Seblak Teh Wanti: upload CSV BCA, mutasi masuk/keluar, rekap per cabang.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "id",
+  "background_color": "#1C1F24",
+  "theme_color": "#1C1F24",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Upload CSV", "url": "/upload", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Rekap cabang", "url": "/rekap", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

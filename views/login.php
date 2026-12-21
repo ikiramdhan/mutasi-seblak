@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1C1F24">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23E8562A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 font-family=%27Arial%27 font-weight=%27700%27 fill=%27white%27 text-anchor=%27middle%27%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
+<link rel="icon" type="image/png" sizes="32x32" href="<?= e(url('icons/favicon-32.png')) ?>">
+<link rel="apple-touch-icon" href="<?= e(url('icons/apple-touch-icon.png')) ?>">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mutasi STW">
 <title>Masuk · Mutasi Seblak Teh Wanti</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=1">
+<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=4">
 </head>
 <body>
 <div class="login">
@@ -31,5 +37,6 @@
     </form>
   </div>
 </div>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('<?= e(url('sw.js')) ?>').catch(function () {});</script>
 </body>
 </html>

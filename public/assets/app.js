@@ -78,6 +78,32 @@
     });
   }
 
+  // PWA: service worker + tombol pasang aplikasi
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      var base = (document.querySelector('link[rel=manifest]') || {}).href || '/manifest.webmanifest';
+      navigator.serviceWorker.register(new URL('sw.js', base).href).catch(function () {});
+    });
+  }
+  var promptPasang = null;
+  var tombolPasang = document.querySelectorAll('.js-install');
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();
+    promptPasang = ev;
+    tombolPasang.forEach(function (b) { b.hidden = false; });
+  });
+  tombolPasang.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!promptPasang) return;
+      promptPasang.prompt();
+      promptPasang.userChoice.finally(function () {
+        promptPasang = null;
+        tombolPasang.forEach(function (x) { x.hidden = true; });
+      });
+    });
+  });
+  window.addEventListener('appinstalled', function () { tombolPasang.forEach(function (x) { x.hidden = true; }); });
+
   // Konfirmasi aksi penting
   document.querySelectorAll('[data-confirm]').forEach(function (el) {
     el.addEventListener('submit', function (ev) { if (!confirm(el.getAttribute('data-confirm'))) ev.preventDefault(); });

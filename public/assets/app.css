@@ -33,6 +33,9 @@ button,input,select{font:inherit;color:inherit}
 .nav a:hover{background:#262A30;color:#fff}
 .nav a.on{background:var(--brand);color:#fff}
 .nav svg,.bnav svg{width:18px;height:18px;flex:none}
+.install-side{margin-top:auto;background:#262A30;border-color:#3A3F47;color:#fff;height:44px}
+.install-side:hover{background:#3A3F47;color:#fff}
+.install-side+.me{margin-top:0}
 .me{margin-top:auto;display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--ink-2)}
 .me .av{width:32px;height:32px;flex:none;border-radius:50%;background:#3A3F47;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
 .me .who{flex:1;min-width:0}.me .who a{color:#fff;font-weight:600;text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -159,11 +162,14 @@ pre.raw{margin:0;padding:12px 14px;background:var(--bg);border-radius:10px;font-
 .login .field{height:48px;font-size:15px}
 
 /* ---------- HP ---------- */
+@media (display-mode: standalone){.js-install{display:none!important}}
 @media (max-width: 900px){
+  .topbar{padding-top:calc(14px + env(safe-area-inset-top))}
   .side{display:none}
   .app{flex-direction:column}
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
   .topbar .brand{padding:0}
+  .topbar .install-top{height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
   .topbar form button{height:40px;padding:0 12px;border:0;border-radius:10px;background:#2C3037;color:#fff;cursor:pointer}
   .main{padding:18px 14px 96px;gap:18px}
   h1{font-size:23px}

@@ -29,11 +29,17 @@ $svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1C1F24">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23E8562A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 font-family=%27Arial%27 font-weight=%27700%27 fill=%27white%27 text-anchor=%27middle%27%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
+<link rel="icon" type="image/png" sizes="32x32" href="<?= e(url('icons/favicon-32.png')) ?>">
+<link rel="apple-touch-icon" href="<?= e(url('icons/apple-touch-icon.png')) ?>">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mutasi STW">
 <title><?= e(($judul ?? '') ? $judul . ' · ' : '') ?>Mutasi Seblak Teh Wanti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=3">
+<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=4">
 </head>
 <body>
 <div class="app">
@@ -53,6 +59,7 @@ $svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
       <?php endforeach; ?>
     </nav>
     <?php endif; ?>
+    <button type="button" class="btn js-install install-side" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Pasang aplikasi</button>
     <div class="me">
       <span class="av"><?= e(mb_strtoupper(mb_substr($u['nama'] ?? '?', 0, 2))) ?></span>
       <span class="who"><a href="<?= e(url('akun')) ?>" title="Akun saya"><?= e($u['nama'] ?? '') ?></a><small><?= e(role_label($u['role'] ?? '')) ?></small></span>
@@ -62,7 +69,10 @@ $svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
   <header class="topbar">
     <a class="brand" href="<?= e(url('')) ?>"><span class="mark">S</span><span><b>Mutasi</b><small>Seblak Teh Wanti</small></span></a>
-    <form method="post" action="<?= e(url('logout')) ?>"><?= csrf_field() ?><button type="submit">Keluar</button></form>
+    <div class="row" style="gap:8px;flex-wrap:nowrap">
+      <button type="button" class="js-install install-top" hidden>Pasang</button>
+      <form method="post" action="<?= e(url('logout')) ?>"><?= csrf_field() ?><button type="submit">Keluar</button></form>
+    </div>
   </header>
 
   <main class="main" id="isi">
@@ -78,6 +88,6 @@ $svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
     <?php endforeach; ?>
   </nav>
 </div>
-<script src="<?= e(url('assets/app.js')) ?>?v=3"></script>
+<script src="<?= e(url('assets/app.js')) ?>?v=4"></script>
 </body>
 </html>
