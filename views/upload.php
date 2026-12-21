@@ -7,7 +7,7 @@
   <form class="drop" method="post" enctype="multipart/form-data" action="<?= e(url('upload')) ?>">
     <?= csrf_field() ?>
     <span class="up"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span>
-    <span style="font-size:17px;font-weight:700" class="fname">Tarik file CSV ke sini</span>
+    <span style="font-size:17px;font-weight:600" class="fname">Tarik file CSV ke sini</span>
     <span class="muted">atau <u>pilih file</u> · format .CSV dari BCA, maks. <?= (int)$maxMb ?> MB</span>
     <label class="sr" for="csv">File CSV mutasi</label>
     <input type="file" id="csv" name="csv" accept=".csv,text/csv" required>
@@ -19,22 +19,22 @@
     <div class="between" style="align-items:flex-start">
       <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
         <span style="font-size:12px;font-weight:600;color:var(--ok)">✓ Upload selesai</span>
-        <span style="font-size:15px;font-weight:700;overflow-wrap:anywhere"><?= e($hasil['nama_file']) ?></span>
+        <span style="font-size:15px;font-weight:600;overflow-wrap:anywhere"><?= e($hasil['nama_file']) ?></span>
         <span class="muted" style="font-size:13px"><?= e($hasil['bank'] . ' ' . $hasil['nomor'] . ' · ' . $hasil['nama_pemilik'] . ' · periode ' . rentang_tgl($hasil['periode_awal'], $hasil['periode_akhir'])) ?></span>
       </div>
       <a class="btn dark" href="<?= e(url('') . '?rek=' . (int)$hasil['rekening_id']) ?>">Lihat e-statement</a>
     </div>
     <div class="stat3">
-      <div style="background:var(--in-bg);color:var(--in)"><b><?= (int)$hasil['baru'] ?></b>transaksi baru</div>
-      <div style="background:#F0F0EC"><b><?= (int)$hasil['dilewati'] ?></b><span class="muted">dilewati, sudah ada</span></div>
-      <div style="background:var(--warn-chip);color:var(--warn)"><b><?= (int)$hasil['pending_baru'] ?></b>pending<?= $hasil['pending_diganti'] ? ' (ganti ' . (int)$hasil['pending_diganti'] . ' lama)' : '' ?></div>
+      <div style="color:var(--in)"><b><?= (int)$hasil['baru'] ?></b>transaksi baru</div>
+      <div><b><?= (int)$hasil['dilewati'] ?></b><span class="muted">dilewati, sudah ada</span></div>
+      <div style="color:var(--warn)"><b><?= (int)$hasil['pending_baru'] ?></b>pending<?= $hasil['pending_diganti'] ? ' (ganti ' . (int)$hasil['pending_diganti'] . ' lama)' : '' ?></div>
     </div>
     <ul class="checks">
       <?php foreach ($hasil['cek'] as $c): ?>
         <li><span class="<?= $c['ok'] ? 'y' : 'n' ?>" aria-hidden="true"><?= $c['ok'] ? '✓' : '✗' ?></span><span><?= e($c['teks']) ?></span></li>
       <?php endforeach; ?>
       <?php if ($hasil['belum']): ?>
-        <li class="warn"><span aria-hidden="true" style="font-weight:700">!</span><span><?= count($hasil['belum']) ?> pengirim belum dipetakan ke cabang: <?= e(implode(', ', $hasil['belum'])) ?> · <a href="<?= e(url('pengaturan')) ?>" style="color:var(--warn);font-weight:600">Atur sekarang</a></span></li>
+        <li class="warn"><span aria-hidden="true" style="font-weight:600">!</span><span><?= count($hasil['belum']) ?> pengirim belum dipetakan ke cabang: <?= e(implode(', ', $hasil['belum'])) ?> · <a href="<?= e(url('pengaturan')) ?>" style="color:var(--warn);font-weight:600">Atur sekarang</a></span></li>
       <?php endif; ?>
     </ul>
   </section>

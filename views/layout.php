@@ -14,21 +14,21 @@ $ikon = [
 $menu = [
     ['estatement', 'E-Statement', ''],
     ['upload', 'Upload CSV', 'upload'],
-    ['rekap', 'Rekap Cabang', 'rekap'],
-    ['riwayat', 'Riwayat Upload', 'upload#riwayat'],
+    ['rekap', 'Rekap cabang', 'rekap'],
+    ['riwayat', 'Riwayat upload', 'upload#riwayat'],
     ['pengaturan', 'Pengaturan', 'pengaturan'],
 ];
 $menuAdmin = [
     ['pengguna', 'Pengguna', 'pengaturan?tab=pengguna'],
     ['rekening', 'Rekening', 'pengaturan?tab=rekening'],
 ];
-$svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $ikon[$k] . '"/></svg>';
+$svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $ikon[$k] . '"/></svg>';
 ?><!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1C1F24">
+<meta name="theme-color" content="#141415">
 <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
 <link rel="icon" type="image/png" sizes="32x32" href="<?= e(url('icons/favicon-32.png')) ?>">
 <link rel="apple-touch-icon" href="<?= e(url('icons/apple-touch-icon.png')) ?>">
@@ -38,8 +38,8 @@ $svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 <meta name="apple-mobile-web-app-title" content="Mutasi STW">
 <title><?= e(($judul ?? '') ? $judul . ' · ' : '') ?>Mutasi Seblak Teh Wanti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=5">
 </head>
 <body>
 <div class="app">
@@ -88,6 +88,6 @@ $svg = fn($k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
     <?php endforeach; ?>
   </nav>
 </div>
-<script src="<?= e(url('assets/app.js')) ?>?v=4"></script>
+<script src="<?= e(url('assets/app.js')) ?>?v=5"></script>
 </body>
 </html>

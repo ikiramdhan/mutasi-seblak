@@ -28,7 +28,7 @@ $act = e(url('pengaturan'));
       <?php foreach ($belum as $i => $b): ?>
       <form method="post" action="<?= $act ?>" class="mapitem">
         <?= $aksi('petakan_pic', ['nama_bank' => $b['pihak']]) ?>
-        <div style="flex:1 1 140px"><div style="font-weight:700"><?= e($b['pihak']) ?></div><div class="muted" style="font-size:13px"><?= (int)$b['n'] ?> transaksi · <?= rp($b['total']) ?></div></div>
+        <div style="flex:1 1 140px"><div style="font-weight:600"><?= e($b['pihak']) ?></div><div class="muted" style="font-size:13px"><?= (int)$b['n'] ?> transaksi · <?= rp($b['total']) ?></div></div>
         <label class="sr" for="m<?= $i ?>">Cabang untuk <?= e($b['pihak']) ?></label>
         <select id="m<?= $i ?>" name="cabang_id" class="field" required style="min-width:150px"><option value="">Pilih cabang</option><?= $opsiCabang() ?></select>
         <button class="btn dark" type="submit">Simpan</button>

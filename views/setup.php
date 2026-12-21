@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1C1F24">
+<meta name="theme-color" content="#141415">
 <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
 <link rel="icon" type="image/png" sizes="32x32" href="<?= e(url('icons/favicon-32.png')) ?>">
 <link rel="apple-touch-icon" href="<?= e(url('icons/apple-touch-icon.png')) ?>">
@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Mutasi STW">
 <meta name="robots" content="noindex">
 <title>Setup · Mutasi Seblak Teh Wanti</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=5">
 </head>
 <body>
 <div class="login">

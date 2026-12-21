@@ -1,6 +1,8 @@
 <?php
 $arah = $_GET['arah'] ?? '';
 $back = q();
+$icIn = '<span class="ic in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17M7 9v8h8"/></svg></span>';
+$icOut = '<span class="ic out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>';
 $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, ',', '') : (string)(int)round((float)$n);
 ?>
 <header class="between">
@@ -33,14 +35,24 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
   </div>
 </header>
 
+<?php $mengendap = (float)($rek['saldo_mengendap'] ?? 50000); ?>
 <section class="cards" aria-label="Ringkasan">
-  <div class="card plain"><span class="k">Saldo awal</span><span class="v"><?= $saldoAwal !== null ? rp($saldoAwal) : '—' ?></span><span class="s">per <?= e(tgl_pendek($dari)) ?></span></div>
-  <div class="card in"><span class="k">Total masuk</span><span class="v">+ <?= rp($tot['CR']) ?></span><span class="s"><?= $tot['nCR'] ?> transaksi kredit<?= $adaFilter ? ' (sesuai filter)' : '' ?></span></div>
-  <div class="card out"><span class="k">Total keluar</span><span class="v">− <?= rp($tot['DB']) ?></span><span class="s"><?= $tot['nDB'] ?> transaksi debit<?= $adaFilter ? ' (sesuai filter)' : '' ?></span></div>
-  <?php $mengendap = (float)($rek['saldo_mengendap'] ?? 50000); ?>
-  <div class="card dark"><span class="k">Saldo akhir<?= $mengendap > 0 ? ' (bisa dipakai)' : '' ?></span><span class="v"><?= $saldoAkhir !== null ? rp($saldoAkhir - $mengendap) : '—' ?></span>
-    <?php if ($mengendap > 0 && $saldoAkhir !== null): ?><span class="s" style="color:#C9CBC6">Saldo bank <?= rp($saldoAkhir) ?> − mengendap <?= rp($mengendap) ?></span><?php endif; ?>
-    <span class="s<?= $semuaOk ? '' : ' bad' ?>"><?= $semuaOk ? '✓ Upload terakhir cocok dengan bank' : 'Cek hasil upload terakhir' ?><?= $tot['pending'] ? ' · ' . $tot['pending'] . ' pending' : '' ?></span></div>
+  <div class="card awal"><span class="k">Saldo awal</span><span class="v"><?= $saldoAwal !== null ? angka($saldoAwal) : '—' ?></span><span class="s">per <?= e(tgl_pendek($dari)) ?></span></div>
+  <div class="card in"><span class="k"><?= $icIn ?>Uang masuk</span><span class="v">+<?= angka($tot['CR']) ?></span><span class="s"><?= $tot['nCR'] ?> transaksi kredit<?= $adaFilter ? ' (sesuai filter)' : '' ?></span></div>
+  <div class="card out"><span class="k"><?= $icOut ?>Uang keluar</span><span class="v">−<?= angka($tot['DB']) ?></span><span class="s"><?= $tot['nDB'] ?> transaksi debit<?= $adaFilter ? ' (sesuai filter)' : '' ?></span></div>
+  <div class="card struk">
+    <div class="head"><span class="k"><?= $mengendap > 0 ? 'Saldo bisa dipakai' : 'Saldo akhir' ?></span><span class="m muted" style="font-size:12px"><?= e(tgl_pendek($sampai)) ?></span></div>
+    <span class="v"><?= $saldoAkhir !== null ? angka($saldoAkhir - $mengendap) : '—' ?></span>
+    <?php if ($saldoAkhir !== null): ?>
+    <div class="cut" aria-hidden="true"></div>
+    <div class="leaders">
+      <div><span>Saldo bank</span><i></i><span class="m"><?= angka($saldoAkhir, true) ?></span></div>
+      <?php if ($mengendap > 0): ?><div><span>Mengendap</span><i></i><span class="m">−<?= angka($mengendap) ?></span></div><?php endif; ?>
+      <div><span>Pending</span><i></i><span class="m"><?= (int)$tot['pending'] ?> transaksi</span></div>
+    </div>
+    <?php endif; ?>
+    <span class="okline<?= $semuaOk ? '' : ' bad' ?>"><?= $semuaOk ? 'Cocok dengan footer bank' : 'Cek hasil upload terakhir' ?></span>
+  </div>
 </section>
 
 <form method="get" action="<?= e(url('')) ?>" class="row noprint" aria-label="Filter">
@@ -48,7 +60,7 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
   <input type="hidden" name="dari" value="<?= e($dari) ?>"><input type="hidden" name="sampai" value="<?= e($sampai) ?>">
   <?php if ($arah): ?><input type="hidden" name="arah" value="<?= e($arah) ?>"><?php endif; ?>
   <label class="sr" for="q">Cari transaksi</label>
-  <input class="field" style="flex:1 1 260px" type="search" id="q" name="q" value="<?= e($_GET['q'] ?? '') ?>" placeholder="Cari catatan, nama pihak, nominal…">
+  <span class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input type="search" id="q" name="q" value="<?= e($_GET['q'] ?? '') ?>" placeholder="Cari"></span>
   <div class="seg" role="group" aria-label="Arah">
     <a href="<?= e(url('') . q(['arah' => ''])) ?>" class="<?= $arah === '' ? 'on' : '' ?>">Semua</a>
     <a href="<?= e(url('') . q(['arah' => 'CR'])) ?>" class="in <?= $arah === 'CR' ? 'on' : '' ?>">Masuk</a>
@@ -82,9 +94,9 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
 <section class="day">
   <div class="dayhead">
     <?php if ($key === 'PEND'): ?>
-      <h2>Belum diproses bank <span class="badge">Pending</span></h2>
+      <h2><span class="dot" aria-hidden="true"></span>Belum diproses bank <small>· <?= count($g['rows']) ?> transaksi</small></h2>
     <?php else: ?>
-      <h2><?= e(tgl_panjang($key)) ?></h2>
+      <h2><?= e(tgl_panjang($key)) ?> <small>· <?= count($g['rows']) ?> transaksi</small></h2>
     <?php endif; ?>
     <?php
       $tsv = [];
@@ -96,12 +108,12 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
           ]));
       }
     ?>
-    <span class="row" style="gap:10px"><span><?= count($g['rows']) ?> transaksi · <b class="in">+ <?= angka($g['CR']) ?></b> · <b class="out">− <?= angka($g['DB']) ?></b></span>
-      <button type="button" class="btn sm copy-all noprint" data-copy="<?= e(implode("\n", $tsv)) ?>" title="Tanggal, catatan, pihak, kategori, cabang, masuk, keluar, saldo">Salin ke spreadsheet</button></span>
+    <span class="row" style="gap:8px"><?php if ($g['CR']): ?><span class="tot in">↓ +<?= angka($g['CR']) ?></span><?php endif; ?><?php if ($g['DB']): ?><span class="tot out">↑ −<?= angka($g['DB']) ?></span><?php endif; ?>
+      <button type="button" class="btn sm ghost copy-all noprint" data-copy="<?= e(implode("\n", $tsv)) ?>" title="Tanggal, catatan, pihak, kategori, cabang, masuk, keluar, saldo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg>Salin</button></span>
   </div>
   <div class="scroll">
     <table class="t trx" style="min-width:0">
-      <thead><tr><th scope="col" style="width:34%">Transaksi</th><th scope="col" style="width:18%">Pihak</th><th scope="col" style="width:18%">Kategori · Cabang</th><th scope="col" style="width:10%;text-align:right">Masuk</th><th scope="col" style="width:10%;text-align:right">Keluar</th><th scope="col" style="width:10%;text-align:right">Saldo</th></tr></thead>
+      <thead><tr><th scope="col" style="width:34%">Transaksi</th><th scope="col" style="width:18%">Pihak</th><th scope="col" style="width:18%">Kategori</th><th scope="col" class="hin" style="width:10%;text-align:right">Masuk</th><th scope="col" class="hout" style="width:10%;text-align:right">Keluar</th><th scope="col" style="width:10%;text-align:right">Saldo</th></tr></thead>
       <tbody>
       <?php foreach ($g['rows'] as $t):
           $in = $t['dk'] === 'CR';
@@ -117,11 +129,11 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
           ];
       ?>
         <tr class="click" tabindex="0" data-t="<?= e(json_encode($json, JSON_UNESCAPED_UNICODE)) ?>">
-          <td class="c-tx"><div class="tx"><span class="ic <?= $in ? 'in' : 'out' ?>" aria-hidden="true"><?= $in ? '↙' : '↗' ?></span><div>
+          <td class="c-tx"><div class="tx"><?= $in ? $icIn : $icOut ?><div>
             <div class="b<?= $t['berita'] === '' && !$t['pelanggan_label'] ? ' none' : '' ?>"><?= e($t['berita'] !== '' ? $t['berita'] : ($t['pelanggan_label'] ?: ($t['jenis'] === 'Transfer masuk' || $t['jenis'] === 'Transfer keluar' ? 'Tanpa berita' : ($t['pihak'] ?: $t['jenis'])))) ?></div>
             <div class="j"><?= e($t['jenis'] . ($t['no_pelanggan'] ? ' · ' . $t['no_pelanggan'] : '')) ?><?php if ($t['pelanggan_label']): ?><?php elseif ($t['no_pelanggan'] !== ''): ?> · <a href="<?= e(url('pengaturan#pelanggan')) ?>">beri nama</a><?php endif; ?></div></div></div></td>
           <td class="c-pihak"><?= e($pihak) ?></td>
-          <td class="c-kat"><?php if ($belum): ?><a class="chip warn" href="<?= e(url('pengaturan')) ?>">Belum dipetakan · atur</a><?php else: ?><span class="chip"><?= e($kat) ?></span><?php endif; ?></td>
+          <td class="c-kat"><?php if ($belum): ?><a class="chip warn" href="<?= e(url('pengaturan')) ?>">Belum dipetakan</a><?php else: ?><span class="chip"><?= e($kat) ?></span><?php endif; ?></td>
           <td class="r in <?= $in ? 'c-amt' : 'c-empty' ?>"><?php if ($in): ?><button type="button" class="copy" data-copy="<?= e($salin($t['jumlah'])) ?>" title="Klik untuk salin">+<?= angka($t['jumlah']) ?></button><?php endif; ?></td>
           <td class="r out <?= $in ? 'c-empty' : 'c-amt' ?>"><?php if (!$in): ?><button type="button" class="copy" data-copy="<?= e($salin($t['jumlah'])) ?>" title="Klik untuk salin">−<?= angka($t['jumlah']) ?></button><?php endif; ?></td>
           <td class="r sal c-sal"><?= angka($t['saldo'], true) ?></td>
@@ -133,7 +145,7 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
 </section>
 <?php endforeach; ?>
 
-<p class="muted noprint" style="margin:0;font-size:13px">Klik nominal untuk menyalin angkanya, atau “Salin ke spreadsheet” untuk menyalin semua baris di tanggal itu. Klik bagian lain baris untuk membuka detail. Biru = uang masuk (kredit), merah = uang keluar (debit).</p>
+<p class="muted noprint" style="margin:0;font-size:13px">Klik nominal untuk menyalin angkanya, atau “Salin” untuk menyalin semua baris di tanggal itu ke spreadsheet. Klik bagian lain baris untuk membuka detail. Biru = uang masuk (kredit), merah = uang keluar (debit).</p>
 
 <dialog class="detail" id="detail" aria-labelledby="dtitle">
   <form method="post" action="<?= e(url('transaksi/simpan')) ?>" class="dwrap">
@@ -147,7 +159,7 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
         <dt>Jenis</dt><dd class="d-jenis"></dd>
         <dt>Catatan</dt><dd class="d-berita" style="font-weight:600"></dd>
         <dt>Pihak</dt><dd class="d-pihak"></dd>
-        <dt>Referensi</dt><dd class="d-ref" style="font-family:ui-monospace,monospace;font-size:13px"></dd>
+        <dt>Referensi</dt><dd class="d-ref m" style="font-size:13px"></dd>
         <dt>No. pelanggan</dt><dd class="d-nopel"></dd>
       </dl>
       <label class="f">Kategori
