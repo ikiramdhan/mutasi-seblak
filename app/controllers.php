@@ -458,7 +458,7 @@ function do_pengaturan(): void
     $pdo = db();
     $tabKembali = 'pic';
     $super = ['simpan_cabang', 'tambah_cabang', 'hapus_cabang', 'tambah_alias_pihak', 'hapus_alias_pihak', 'tambah_aturan', 'hapus_aturan',
-        'toggle_aturan', 'terapkan_ulang', 'tambah_rekening', 'toggle_rekening', 'tambah_user', 'toggle_user', 'reset_user', 'ubah_role'];
+        'toggle_aturan', 'terapkan_ulang', 'tambah_rekening', 'toggle_rekening', 'simpan_mengendap', 'tambah_user', 'toggle_user', 'reset_user', 'ubah_role'];
     if (in_array($aksi, $super, true)) {
         require_super();
     }
@@ -595,6 +595,12 @@ function do_pengaturan(): void
                 $pdo->prepare('INSERT INTO rekening (bank, nomor, nama_pemilik, label) VALUES (?,?,?,?)')
                     ->execute([trim((string)$_POST['bank']) ?: 'BCA', $nomor, trim((string)$_POST['nama_pemilik']), trim((string)$_POST['label'])]);
                 flash('ok', "Rekening $nomor ditambahkan.");
+                break;
+            case 'simpan_mengendap':
+                $tabKembali = 'rekening';
+                $v = max(0, (float)($_POST['saldo_mengendap'] ?? 0));
+                $pdo->prepare('UPDATE rekening SET saldo_mengendap = ? WHERE id = ?')->execute([$v, (int)$_POST['id']]);
+                flash('ok', 'Saldo mengendap disimpan: ' . rp($v) . '.');
                 break;
             case 'toggle_rekening':
                 $tabKembali = 'rekening';

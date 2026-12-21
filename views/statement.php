@@ -37,7 +37,9 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
   <div class="card plain"><span class="k">Saldo awal</span><span class="v"><?= $saldoAwal !== null ? rp($saldoAwal) : '—' ?></span><span class="s">per <?= e(tgl_pendek($dari)) ?></span></div>
   <div class="card in"><span class="k">Total masuk</span><span class="v">+ <?= rp($tot['CR']) ?></span><span class="s"><?= $tot['nCR'] ?> transaksi kredit<?= $adaFilter ? ' (sesuai filter)' : '' ?></span></div>
   <div class="card out"><span class="k">Total keluar</span><span class="v">− <?= rp($tot['DB']) ?></span><span class="s"><?= $tot['nDB'] ?> transaksi debit<?= $adaFilter ? ' (sesuai filter)' : '' ?></span></div>
-  <div class="card dark"><span class="k">Saldo akhir</span><span class="v"><?= $saldoAkhir !== null ? rp($saldoAkhir) : '—' ?></span>
+  <?php $mengendap = (float)($rek['saldo_mengendap'] ?? 50000); ?>
+  <div class="card dark"><span class="k">Saldo akhir<?= $mengendap > 0 ? ' (bisa dipakai)' : '' ?></span><span class="v"><?= $saldoAkhir !== null ? rp($saldoAkhir - $mengendap) : '—' ?></span>
+    <?php if ($mengendap > 0 && $saldoAkhir !== null): ?><span class="s" style="color:#C9CBC6">Saldo bank <?= rp($saldoAkhir) ?> − mengendap <?= rp($mengendap) ?></span><?php endif; ?>
     <span class="s<?= $semuaOk ? '' : ' bad' ?>"><?= $semuaOk ? '✓ Upload terakhir cocok dengan bank' : 'Cek hasil upload terakhir' ?><?= $tot['pending'] ? ' · ' . $tot['pending'] . ' pending' : '' ?></span></div>
 </section>
 

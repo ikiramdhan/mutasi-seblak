@@ -190,7 +190,7 @@ $act = e(url('pengaturan'));
   </div>
 
 <?php elseif ($tab === 'rekening'): ?>
-  <p class="muted" style="margin:0">Rekening baru juga otomatis terdaftar saat Super Admin meng-upload CSV-nya pertama kali. Format CSV harus sama dengan BCA.</p>
+  <p class="muted" style="margin:0">Rekening baru juga otomatis terdaftar saat Super Admin meng-upload CSV-nya pertama kali. Format CSV harus sama dengan BCA. Saldo mengendap (saldo minimal yang tidak bisa ditarik) dikurangkan dari saldo akhir di e-statement.</p>
   <form method="post" action="<?= $act ?>" class="panel formrow">
     <?= $aksi('tambah_rekening') ?>
     <label class="f" style="flex:0 1 120px">Bank<input class="field" name="bank" value="BCA" required></label>
@@ -200,11 +200,13 @@ $act = e(url('pengaturan'));
     <button class="btn dark" type="submit">+ Tambah rekening</button>
   </form>
   <table class="t">
-    <thead><tr><th scope="col" style="width:12%">Bank</th><th scope="col" style="width:20%">Nomor</th><th scope="col" style="width:24%">Pemilik</th><th scope="col" style="width:16%">Label</th><th scope="col" style="width:12%;text-align:right">Transaksi</th><th scope="col" style="width:16%"><span class="sr">Aksi</span></th></tr></thead>
+    <thead><tr><th scope="col" style="width:12%">Bank</th><th scope="col" style="width:20%">Nomor</th><th scope="col" style="width:24%">Pemilik</th><th scope="col" style="width:14%">Label</th><th scope="col" style="width:20%">Saldo mengendap (Rp)</th><th scope="col" style="width:8%;text-align:right">Transaksi</th><th scope="col" style="width:12%"><span class="sr">Aksi</span></th></tr></thead>
     <tbody>
     <?php foreach ($rekening as $r): ?>
       <tr style="<?= $r['aktif'] ? '' : 'opacity:.55' ?>">
-        <td><?= e($r['bank']) ?></td><td class="num"><?= e($r['nomor']) ?></td><td><?= e($r['nama_pemilik']) ?></td><td><?= e($r['label']) ?></td><td class="r"><?= (int)$r['n'] ?></td>
+        <td><?= e($r['bank']) ?></td><td class="num"><?= e($r['nomor']) ?></td><td><?= e($r['nama_pemilik']) ?></td><td><?= e($r['label']) ?></td>
+        <td><form method="post" action="<?= $act ?>" class="row" style="flex-wrap:nowrap"><?= $aksi('simpan_mengendap', ['id' => $r['id']]) ?><label class="sr" for="me<?= (int)$r['id'] ?>">Saldo mengendap <?= e($r['nomor']) ?></label><input id="me<?= (int)$r['id'] ?>" class="field" style="height:36px;width:110px" type="number" min="0" step="1000" name="saldo_mengendap" value="<?= (int)$r['saldo_mengendap'] ?>"><button class="btn sm" type="submit">Simpan</button></form></td>
+        <td class="r"><?= (int)$r['n'] ?></td>
         <td><form method="post" action="<?= $act ?>"><?= $aksi('toggle_rekening', ['id' => $r['id']]) ?><button class="btn sm" type="submit"><?= $r['aktif'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form></td>
       </tr>
     <?php endforeach; ?>

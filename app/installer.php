@@ -8,10 +8,26 @@ function install_database(PDO $pdo): void
     foreach (array_filter(array_map('trim', explode(";\n", $sql))) as $q) {
         $pdo->exec($q);
     }
+    migrate_columns($pdo);
     if ((int)$pdo->query('SELECT COUNT(*) FROM kategori')->fetchColumn() === 0) {
         $sql = preg_replace('/^--.*$/m', '', file_get_contents(ROOT . '/database/seed.sql'));
         foreach (array_filter(array_map('trim', explode(";\n", $sql))) as $q) {
             $pdo->exec($q);
+        }
+    }
+}
+
+/** Kolom yang ditambahkan setelah versi pertama (ALTER bila belum ada). */
+function migrate_columns(PDO $pdo): void
+{
+    $kolom = [
+        ['rekening', 'saldo_mengendap', "ALTER TABLE rekening ADD COLUMN saldo_mengendap DECIMAL(16,2) NOT NULL DEFAULT 50000 AFTER label"],
+    ];
+    foreach ($kolom as [$tabel, $nama, $sql]) {
+        $st = $pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
+        $st->execute([$tabel, $nama]);
+        if ((int)$st->fetchColumn() === 0) {
+            $pdo->exec($sql);
         }
     }
 }

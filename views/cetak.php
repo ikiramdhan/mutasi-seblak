@@ -41,7 +41,8 @@ td{border-bottom:1px solid #E3E3DE;padding:6px;vertical-align:top}
   <div><small>Saldo awal</small><b><?= rp($saldoAwal) ?></b></div>
   <div><small>Total masuk</small><b class="in">+ <?= rp($cr) ?></b></div>
   <div><small>Total keluar</small><b class="out">− <?= rp($db) ?></b></div>
-  <div><small>Saldo akhir</small><b><?= rp($saldoAkhir) ?></b></div>
+  <?php $mengendap = (float)($rek['saldo_mengendap'] ?? 50000); ?>
+  <div><small>Saldo akhir<?= $mengendap > 0 ? ' (bisa dipakai)' : '' ?></small><b><?= rp($saldoAkhir - $mengendap) ?></b><?php if ($mengendap > 0): ?><small>Saldo bank <?= rp($saldoAkhir) ?>, mengendap <?= rp($mengendap) ?></small><?php endif; ?></div>
 </div>
 <table>
   <thead><tr><th style="width:10%">Tanggal</th><th style="width:28%">Catatan</th><th style="width:18%">Pihak</th><th style="width:14%">Kategori · Cabang</th><th class="r" style="width:10%">Masuk</th><th class="r" style="width:10%">Keluar</th><th class="r" style="width:10%">Saldo</th></tr></thead>
