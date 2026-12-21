@@ -26,12 +26,42 @@
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
     };
     document.querySelectorAll('tr[data-t]').forEach(function (tr) {
-      tr.addEventListener('click', function (ev) { if (ev.target.closest('a')) return; open(tr); });
+      tr.addEventListener('click', function (ev) {
+        if (ev.target.closest('a, button.copy')) return;
+        if (String(window.getSelection ? window.getSelection() : '').trim() !== '') return; // sedang memblok teks
+        open(tr);
+      });
       tr.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(tr); } });
     });
     dlg.querySelector('.js-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
   }
+
+  // Salin nominal / baris ke clipboard
+  var toastT;
+  var toast = function (msg) {
+    var el = document.querySelector('.toast');
+    if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 1600);
+  };
+  var copyText = function (txt) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+    var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    return Promise.resolve();
+  };
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var txt = b.getAttribute('data-copy');
+      copyText(txt).then(function () {
+        var n = txt.split('\n').length;
+        toast(n > 1 ? n + ' baris disalin, tinggal paste di spreadsheet' : 'Disalin: ' + txt);
+        b.classList.add('ok'); setTimeout(function () { b.classList.remove('ok'); }, 900);
+      });
+    });
+  });
 
   // Area tarik file
   var drop = document.querySelector('.drop');

@@ -1,6 +1,7 @@
 <?php
 $arah = $_GET['arah'] ?? '';
 $back = q();
+$salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, ',', '') : (string)(int)round((float)$n);
 ?>
 <header class="between">
   <div style="display:flex;flex-direction:column;gap:8px">
@@ -83,7 +84,18 @@ $back = q();
     <?php else: ?>
       <h2><?= e(tgl_panjang($key)) ?></h2>
     <?php endif; ?>
-    <span><?= count($g['rows']) ?> transaksi · <b class="in">+ <?= angka($g['CR']) ?></b> · <b class="out">− <?= angka($g['DB']) ?></b></span>
+    <?php
+      $tsv = [];
+      foreach ($g['rows'] as $t) {
+          $tsv[] = implode("\t", array_map(fn($v) => str_replace(["\t", "\n"], ' ', (string)$v), [
+              $t['is_pending'] ? 'Pending' : date('d/m/Y', strtotime($t['tanggal'])),
+              $t['berita'], $t['nama_tampil'] ?: $t['pihak'], $t['kategori_nama'] ?? '', $t['cabang_nama'] ?? '',
+              $t['dk'] === 'CR' ? $salin($t['jumlah']) : '', $t['dk'] === 'DB' ? $salin($t['jumlah']) : '', $salin($t['saldo']),
+          ]));
+      }
+    ?>
+    <span class="row" style="gap:10px"><span><?= count($g['rows']) ?> transaksi · <b class="in">+ <?= angka($g['CR']) ?></b> · <b class="out">− <?= angka($g['DB']) ?></b></span>
+      <button type="button" class="btn sm copy-all noprint" data-copy="<?= e(implode("\n", $tsv)) ?>" title="Tanggal, catatan, pihak, kategori, cabang, masuk, keluar, saldo">Salin ke spreadsheet</button></span>
   </div>
   <div class="scroll">
     <table class="t trx" style="min-width:0">
@@ -108,8 +120,8 @@ $back = q();
             <div class="j"><?= e($t['jenis'] . ($t['no_pelanggan'] ? ' · ' . $t['no_pelanggan'] : '')) ?></div></div></div></td>
           <td class="c-pihak"><?= e($pihak) ?></td>
           <td class="c-kat"><?php if ($belum): ?><a class="chip warn" href="<?= e(url('pengaturan')) ?>">Belum dipetakan · atur</a><?php else: ?><span class="chip"><?= e($kat) ?></span><?php endif; ?></td>
-          <td class="r in <?= $in ? 'c-amt' : 'c-empty' ?>"><?= $in ? '+' . angka($t['jumlah']) : '' ?></td>
-          <td class="r out <?= $in ? 'c-empty' : 'c-amt' ?>"><?= $in ? '' : '−' . angka($t['jumlah']) ?></td>
+          <td class="r in <?= $in ? 'c-amt' : 'c-empty' ?>"><?php if ($in): ?><button type="button" class="copy" data-copy="<?= e($salin($t['jumlah'])) ?>" title="Klik untuk salin">+<?= angka($t['jumlah']) ?></button><?php endif; ?></td>
+          <td class="r out <?= $in ? 'c-empty' : 'c-amt' ?>"><?php if (!$in): ?><button type="button" class="copy" data-copy="<?= e($salin($t['jumlah'])) ?>" title="Klik untuk salin">−<?= angka($t['jumlah']) ?></button><?php endif; ?></td>
           <td class="r sal c-sal"><?= angka($t['saldo'], true) ?></td>
         </tr>
       <?php endforeach; ?>
@@ -119,7 +131,7 @@ $back = q();
 </section>
 <?php endforeach; ?>
 
-<p class="muted noprint" style="margin:0;font-size:13px">Klik baris untuk membuka detail dan keterangan asli dari bank. Biru = uang masuk (kredit), merah = uang keluar (debit).</p>
+<p class="muted noprint" style="margin:0;font-size:13px">Klik nominal untuk menyalin angkanya, atau “Salin ke spreadsheet” untuk menyalin semua baris di tanggal itu. Klik bagian lain baris untuk membuka detail. Biru = uang masuk (kredit), merah = uang keluar (debit).</p>
 
 <dialog class="detail" id="detail" aria-labelledby="dtitle">
   <form method="post" action="<?= e(url('transaksi/simpan')) ?>" class="dwrap">
