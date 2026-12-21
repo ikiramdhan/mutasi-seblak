@@ -135,7 +135,7 @@ function ambil_transaksi(int $rekId, string $dari, string $sampai, string $maxTg
             LEFT JOIN cabang c ON c.id = t.cabang_id
             LEFT JOIN pihak_alias pa ON pa.nama_bank = t.pihak
             WHERE ' . implode(' AND ', $where) . '
-            ORDER BY t.is_pending DESC, t.tanggal DESC, t.id ASC';
+            ORDER BY t.is_pending DESC, t.tanggal DESC, t.id DESC';
     $st = db()->prepare($sql);
     $st->execute($p);
     return $st->fetchAll();
