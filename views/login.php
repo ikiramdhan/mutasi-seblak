@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="Mutasi STW">
 <title>Masuk · Mutasi Seblak Teh Wanti</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=5">
+<link rel="stylesheet" href="<?= e(url('assets/app.css')) ?>?v=6">
 </head>
 <body>
 <div class="login">
   <div class="box">
     <div class="hero">
-      <span class="mark">S</span>
+      <img class="mark" src="<?= e(url('assets/logo-tile.png')) ?>" alt="">
       <h1>Mutasi rekening<br>Seblak Teh Wanti</h1>
     </div>
     <form method="post" action="<?= e(url('login')) ?>">

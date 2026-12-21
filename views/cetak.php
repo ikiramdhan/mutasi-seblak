@@ -15,7 +15,7 @@ foreach ($rows as $r) {
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1C1F24;font-size:11pt;margin:0;padding:24px}
 h1{font-size:18pt;margin:0}
 .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1C1F24;padding-bottom:10px;margin-bottom:14px;gap:16px}
-.mark{display:inline-flex;width:28px;height:28px;border-radius:7px;background:#E8562A;color:#fff;align-items:center;justify-content:center;font-weight:700;margin-right:8px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mark{display:inline-block;width:32px;height:32px;border-radius:8px;margin-right:8px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .sum div{border:1px solid #D9D9D3;border-radius:8px;padding:8px 10px}
 .sum small{display:block;color:#5E615C;font-size:9pt}.sum b{font-size:12pt}
@@ -33,7 +33,7 @@ td{border-bottom:1px solid #E3E3DE;padding:6px;vertical-align:top}
 <body>
 <div class="bar"><button type="button" onclick="window.print()">Simpan sebagai PDF / Cetak</button></div>
 <div class="head">
-  <div><h1><span class="mark">S</span>E-Statement rekening</h1>
+  <div><h1><img class="mark" src="<?= e(url('assets/logo-tile.png')) ?>" alt="">E-Statement rekening</h1>
     <div><?= e($rek['bank'] . ' ' . $rek['nomor'] . ' · ' . $rek['nama_pemilik']) ?></div></div>
   <div style="text-align:right">Periode <b><?= e(tgl_pendek($dari) . ' – ' . tgl_pendek($sampai)) ?></b><br><span style="font-size:9pt;color:#5E615C">Dicetak <?= e(tgl_pendek(date('Y-m-d')) . ' ' . date('H.i')) ?></span></div>
 </div>

@@ -1,8 +1,8 @@
 // Service worker Mutasi Seblak Teh Wanti
 // Halaman berisi data keuangan TIDAK disimpan di cache: selalu diambil dari server.
 // Yang di-cache hanya tampilan (CSS, JS, ikon, font) dan halaman offline.
-const VERSI = 'mutasi-v2';
-const PRECACHE = ['/offline.html', '/assets/app.css?v=5', '/assets/app.js?v=5', '/icons/icon-192.png', '/manifest.webmanifest'];
+const VERSI = 'mutasi-v3';
+const PRECACHE = ['/offline.html', '/assets/app.css?v=6', '/assets/app.js?v=6', '/icons/icon-192.png', '/assets/logo-tile.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSI).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
