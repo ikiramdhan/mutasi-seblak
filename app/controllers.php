@@ -129,11 +129,12 @@ function ambil_transaksi(int $rekId, string $dari, string $sampai, string $maxTg
         }
     }
 
-    $sql = 'SELECT t.*, k.nama kategori_nama, k.kode kategori_kode, c.nama cabang_nama, pa.nama_tampil
+    $sql = 'SELECT t.*, k.nama kategori_nama, k.kode kategori_kode, c.nama cabang_nama, pa.nama_tampil, pl.label pelanggan_label
             FROM transaksi t
             LEFT JOIN kategori k ON k.id = t.kategori_id
             LEFT JOIN cabang c ON c.id = t.cabang_id
             LEFT JOIN pihak_alias pa ON pa.nama_bank = t.pihak
+            LEFT JOIN pelanggan pl ON pl.no_pelanggan = t.no_pelanggan AND t.no_pelanggan <> \'\'
             WHERE ' . implode(' AND ', $where) . '
             ORDER BY t.is_pending DESC, t.tanggal DESC, t.id DESC';
     $st = db()->prepare($sql);
@@ -425,6 +426,9 @@ function page_pengaturan(): void
                 WHERE k.kode = 'omset' AND t.dk = 'CR' AND t.cabang_id IS NULL AND t.pihak <> '' GROUP BY t.pihak ORDER BY total DESC")->fetchAll();
             $data['pic'] = $pdo->query('SELECT p.*, c.nama cabang_nama FROM pic p JOIN cabang c ON c.id = p.cabang_id ORDER BY p.nama_bank')->fetchAll();
             $data['aliasCabang'] = $pdo->query('SELECT c.id, c.nama, c.nama_lengkap, GROUP_CONCAT(a.alias ORDER BY a.alias SEPARATOR ", ") alias FROM cabang c LEFT JOIN cabang_alias a ON a.cabang_id = c.id GROUP BY c.id ORDER BY c.urutan, c.nama')->fetchAll();
+            $data['pelanggan'] = $pdo->query("SELECT t.no_pelanggan, MAX(t.pihak) pihak, COUNT(*) n, SUM(t.jumlah) total, MAX(t.tanggal) terakhir, pl.label, pl.cabang_id
+                FROM transaksi t LEFT JOIN pelanggan pl ON pl.no_pelanggan = t.no_pelanggan
+                WHERE t.no_pelanggan <> '' GROUP BY t.no_pelanggan, pl.label, pl.cabang_id ORDER BY (pl.cabang_id IS NULL) DESC, pihak, t.no_pelanggan")->fetchAll();
             break;
         case 'cabang':
             $data['aliasCabang'] = $pdo->query('SELECT c.id, c.nama, c.nama_lengkap, c.urutan, GROUP_CONCAT(a.alias ORDER BY a.alias SEPARATOR ", ") alias FROM cabang c LEFT JOIN cabang_alias a ON a.cabang_id = c.id GROUP BY c.id ORDER BY c.urutan, c.nama')->fetchAll();
@@ -470,6 +474,22 @@ function do_pengaturan(): void
                 $pdo->prepare('INSERT INTO pic (nama_bank, cabang_id) VALUES (?,?) ON DUPLICATE KEY UPDATE cabang_id = VALUES(cabang_id)')->execute([$nama, $cab]);
                 $n = Classifier::terapkanUlang($pdo);
                 flash('ok', "$nama dipetakan. $n transaksi diperbarui.");
+                break;
+            case 'simpan_pelanggan':
+                $nopel = trim((string)($_POST['no_pelanggan'] ?? ''));
+                $label = trim((string)($_POST['label'] ?? ''));
+                $cab = ($_POST['cabang_id'] ?? '') === '' ? null : (int)$_POST['cabang_id'];
+                if ($nopel === '') {
+                    throw new RuntimeException('Nomor pelanggan kosong.');
+                }
+                if ($label === '' && $cab === null) {
+                    $pdo->prepare('DELETE FROM pelanggan WHERE no_pelanggan = ?')->execute([$nopel]);
+                } else {
+                    $pdo->prepare('INSERT INTO pelanggan (no_pelanggan, label, cabang_id) VALUES (?,?,?) ON DUPLICATE KEY UPDATE label = VALUES(label), cabang_id = VALUES(cabang_id)')
+                        ->execute([$nopel, mb_substr($label, 0, 120), $cab]);
+                }
+                $n = Classifier::terapkanUlang($pdo);
+                flash('ok', "Nomor $nopel disimpan. $n transaksi diperbarui.");
                 break;
             case 'hapus_pic':
                 $pdo->prepare('DELETE FROM pic WHERE id = ?')->execute([(int)$_POST['id']]);

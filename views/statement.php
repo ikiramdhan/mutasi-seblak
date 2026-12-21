@@ -109,15 +109,15 @@ $salin = fn($n) => (abs($n - round($n)) > 0.004) ? number_format((float)$n, 2, '
           $json = [
               'id' => (int)$t['id'], 'in' => $in, 'jumlah' => angka($t['jumlah']), 'saldo' => angka($t['saldo'], true),
               'tgl' => $t['is_pending'] ? 'Pending' : tgl_panjang($t['tanggal']), 'jenis' => $t['jenis'], 'berita' => $t['berita'],
-              'pihak' => $pihak . ($t['nama_tampil'] ? ' (' . $t['pihak'] . ')' : ''), 'ref' => $t['referensi'], 'nopel' => $t['no_pelanggan'],
+              'pihak' => $pihak . ($t['nama_tampil'] ? ' (' . $t['pihak'] . ')' : ''), 'ref' => $t['referensi'], 'nopel' => trim($t['no_pelanggan'] . ($t['pelanggan_label'] ? ' · ' . $t['pelanggan_label'] : '')),
               'raw' => $t['keterangan_raw'], 'kat' => $t['kategori_id'], 'cab' => $t['cabang_id'],
               'manual' => (bool)($t['kategori_manual'] || $t['cabang_manual']),
           ];
       ?>
         <tr class="click" tabindex="0" data-t="<?= e(json_encode($json, JSON_UNESCAPED_UNICODE)) ?>">
           <td class="c-tx"><div class="tx"><span class="ic <?= $in ? 'in' : 'out' ?>" aria-hidden="true"><?= $in ? '↙' : '↗' ?></span><div>
-            <div class="b<?= $t['berita'] === '' ? ' none' : '' ?>"><?= e($t['berita'] !== '' ? $t['berita'] : ($t['jenis'] === 'Transfer masuk' || $t['jenis'] === 'Transfer keluar' ? 'Tanpa berita' : ($t['pihak'] ?: $t['jenis']))) ?></div>
-            <div class="j"><?= e($t['jenis'] . ($t['no_pelanggan'] ? ' · ' . $t['no_pelanggan'] : '')) ?></div></div></div></td>
+            <div class="b<?= $t['berita'] === '' && !$t['pelanggan_label'] ? ' none' : '' ?>"><?= e($t['berita'] !== '' ? $t['berita'] : ($t['pelanggan_label'] ?: ($t['jenis'] === 'Transfer masuk' || $t['jenis'] === 'Transfer keluar' ? 'Tanpa berita' : ($t['pihak'] ?: $t['jenis'])))) ?></div>
+            <div class="j"><?= e($t['jenis'] . ($t['no_pelanggan'] ? ' · ' . $t['no_pelanggan'] : '')) ?><?php if ($t['pelanggan_label']): ?><?php elseif ($t['no_pelanggan'] !== ''): ?> · <a href="<?= e(url('pengaturan#pelanggan')) ?>">beri nama</a><?php endif; ?></div></div></div></td>
           <td class="c-pihak"><?= e($pihak) ?></td>
           <td class="c-kat"><?php if ($belum): ?><a class="chip warn" href="<?= e(url('pengaturan')) ?>">Belum dipetakan · atur</a><?php else: ?><span class="chip"><?= e($kat) ?></span><?php endif; ?></td>
           <td class="r in <?= $in ? 'c-amt' : 'c-empty' ?>"><?php if ($in): ?><button type="button" class="copy" data-copy="<?= e($salin($t['jumlah'])) ?>" title="Klik untuk salin">+<?= angka($t['jumlah']) ?></button><?php endif; ?></td>

@@ -77,6 +77,34 @@ $act = e(url('pengaturan'));
     </section>
   </div>
 
+  <section id="pelanggan" style="display:flex;flex-direction:column;gap:10px">
+    <div>
+      <h2>Nomor pelanggan tagihan</h2>
+      <p class="muted" style="margin:4px 0 0;font-size:13px">IndiHome, PLN, Aetra dan tagihan lain dicatat dengan nomor pelanggan. Beri nama dan cabangnya, maka transaksi tagihan itu ikut masuk ke cabang tersebut.</p>
+    </div>
+    <?php if (!$pelanggan): ?>
+      <div class="empty">Belum ada transaksi tagihan dengan nomor pelanggan.</div>
+    <?php else: ?>
+    <div class="scroll">
+    <table class="t" style="min-width:820px">
+      <thead><tr><th scope="col" style="width:18%">Tagihan</th><th scope="col" style="width:16%">Nomor pelanggan</th><th scope="col" style="width:24%">Nama / keterangan</th><th scope="col" style="width:18%">Cabang</th><th scope="col" style="width:12%;text-align:right">Transaksi</th><th scope="col" style="width:12%"><span class="sr">Aksi</span></th></tr></thead>
+      <tbody>
+      <?php foreach ($pelanggan as $i => $pl): $f = 'pl' . $i; ?>
+        <tr>
+          <td><?= e($pl['pihak']) ?></td>
+          <td class="num"><?= e($pl['no_pelanggan']) ?></td>
+          <td><label class="sr" for="<?= $f ?>l">Nama untuk <?= e($pl['no_pelanggan']) ?></label><input form="<?= $f ?>" id="<?= $f ?>l" class="field" name="label" value="<?= e($pl['label'] ?? '') ?>" placeholder="mis. <?= e($pl['pihak']) ?> Gerendeng" style="width:100%"></td>
+          <td><label class="sr" for="<?= $f ?>c">Cabang untuk <?= e($pl['no_pelanggan']) ?></label><select form="<?= $f ?>" id="<?= $f ?>c" class="field" name="cabang_id" style="width:100%"><option value="">Tanpa cabang</option><?= $opsiCabang($pl['cabang_id']) ?></select></td>
+          <td class="r"><?= (int)$pl['n'] ?><br><span class="muted" style="font-size:12px"><?= rp($pl['total']) ?></span></td>
+          <td><form id="<?= $f ?>" method="post" action="<?= $act ?>"><?= $aksi('simpan_pelanggan', ['no_pelanggan' => $pl['no_pelanggan']]) ?><button class="btn sm dark" type="submit">Simpan</button></form></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+    </div>
+    <?php endif; ?>
+  </section>
+
 <?php elseif ($tab === 'cabang'): ?>
   <p class="muted" style="margin:0">Ejaan dipisah koma. Kalau salah satu ejaan muncul di berita transfer, transaksi masuk ke cabang itu. Setelah disimpan, semua transaksi lama dihitung ulang (kecuali yang dikoreksi manual).</p>
   <div class="scroll">

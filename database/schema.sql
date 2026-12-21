@@ -49,6 +49,15 @@ CREATE TABLE IF NOT EXISTS pihak_alias (
   nama_tampil VARCHAR(120) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Nomor pelanggan tagihan (IndiHome, PLN, Aetra, dll) → label + cabang
+CREATE TABLE IF NOT EXISTS pelanggan (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  no_pelanggan VARCHAR(40) NOT NULL UNIQUE,
+  label VARCHAR(120) NOT NULL DEFAULT '',
+  cabang_id INT UNSIGNED NULL,
+  FOREIGN KEY (cabang_id) REFERENCES cabang(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS kategori (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   kode VARCHAR(30) NOT NULL UNIQUE,

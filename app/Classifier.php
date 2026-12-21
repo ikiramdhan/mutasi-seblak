@@ -12,6 +12,7 @@ final class Classifier
     private array $alias = [];   // alias => cabang_id
     private array $pic = [];     // NAMA BANK => cabang_id
     private array $kode = [];    // kode kategori => id
+    private array $pelanggan = []; // no_pelanggan => cabang_id
 
     public function __construct(PDO $db)
     {
@@ -21,6 +22,13 @@ final class Classifier
         }
         foreach ($db->query('SELECT nama_bank, cabang_id FROM pic') as $r) {
             $this->pic[self::norm($r['nama_bank'])] = (int)$r['cabang_id'];
+        }
+        try {
+            foreach ($db->query('SELECT no_pelanggan, cabang_id FROM pelanggan WHERE cabang_id IS NOT NULL') as $r) {
+                $this->pelanggan[trim($r['no_pelanggan'])] = (int)$r['cabang_id'];
+            }
+        } catch (PDOException $e) {
+            // tabel belum dibuat (belum migrasi)
         }
         foreach ($db->query('SELECT id, kode FROM kategori') as $r) {
             $this->kode[$r['kode']] = (int)$r['id'];
@@ -79,7 +87,8 @@ final class Classifier
         if ($best !== null) {
             return $best;
         }
-        return $this->pic[self::norm((string)$t['pihak'])] ?? null;
+        $nopel = trim((string)($t['no_pelanggan'] ?? ''));
+        return $this->pic[self::norm((string)$t['pihak'])] ?? ($nopel !== '' ? ($this->pelanggan[$nopel] ?? null) : null);
     }
 
     private static function adaKata(string $teks, string $kata): bool
@@ -96,7 +105,7 @@ final class Classifier
     public static function terapkanUlang(PDO $db, ?int $rekeningId = null): int
     {
         $c = new self($db);
-        $sql = 'SELECT id, dk, jenis, berita, pihak, kategori_id, cabang_id, kategori_manual, cabang_manual FROM transaksi';
+        $sql = 'SELECT id, dk, jenis, berita, pihak, no_pelanggan, kategori_id, cabang_id, kategori_manual, cabang_manual FROM transaksi';
         $params = [];
         if ($rekeningId) {
             $sql .= ' WHERE rekening_id = ?';
